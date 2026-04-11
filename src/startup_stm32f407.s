@@ -1,70 +1,123 @@
+/**
+ * Startup file STM32F407VGTx — inspiré du startup officiel ST
+ */
 .syntax unified
 .cpu cortex-m4
+.fpu softvfp
 .thumb
 
-/*==============================================================
-  Vecteur d'interruption — section .isr_vector
-==============================================================*/
-.section .isr_vector, "a", %progbits
-.type g_pfnVectors, %object
+.global g_pfnVectors
+.global Default_Handler
+
+/* Fin du stack = fin de la RAM */
+.word _estack
+
+/*===========================================================
+  Vecteurs d'interruption
+===========================================================*/
+  .section .isr_vector,"a",%progbits
+  .type g_pfnVectors, %object
 
 g_pfnVectors:
-    .word  _estack                /* Stack pointer initial    */
-    .word  Reset_Handler          /* Reset                    */
-    .word  0                      /* NMI                      */
-    .word  0                      /* HardFault                */
-    .word  0                      /* MemManage                */
-    .word  0                      /* BusFault                 */
-    .word  0                      /* UsageFault               */
-    .word  0                      /* Reserved                 */
-    .word  0                      /* Reserved                 */
-    .word  0                      /* Reserved                 */
-    .word  0                      /* Reserved                 */
-    .word  0                      /* SVC                      */
-    .word  0                      /* DebugMon                 */
-    .word  0                      /* Reserved                 */
-    .word  0                      /* PendSV                   */
-    .word  0                      /* SysTick                  */
+  .word _estack
+  .word Reset_Handler
+  .word NMI_Handler
+  .word HardFault_Handler
+  .word MemManage_Handler
+  .word BusFault_Handler
+  .word UsageFault_Handler
+  .word 0
+  .word 0
+  .word 0
+  .word 0
+  .word SVC_Handler
+  .word DebugMon_Handler
+  .word 0
+  .word PendSV_Handler
+  .word SysTick_Handler
 
-/*==============================================================
+/*===========================================================
   Reset Handler
-==============================================================*/
-.section .text.Reset_Handler
-.weak Reset_Handler
-.type Reset_Handler, %function
+===========================================================*/
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
 
 Reset_Handler:
-    /* 1. Copier .data de FLASH vers RAM */
-    ldr  r0, =_sdata
-    ldr  r1, =_edata
-    ldr  r2, =_sidata
-    movs r3, #0
-    b    copy_data_loop
+  ldr   sp, =_estack
 
-copy_data_loop:
-    cmp  r0, r1
-    ittt lt
-    ldrlt  r3, [r2], #4
-    strlt  r3, [r0], #4
-    blt  copy_data_loop
+/* Copier .data de FLASH vers RAM */
+  movs  r1, #0
+  b     LoopCopyDataInit
 
-    /* 2. Mettre .bss à zéro */
-    ldr  r2, =_sbss
-    ldr  r4, =_ebss
-    movs r3, #0
-    b    zero_bss_loop
+CopyDataInit:
+  ldr   r3, =_sidata
+  ldr   r3, [r3, r1]
+  str   r3, [r0, r1]
+  adds  r1, r1, #4
 
-zero_bss_loop:
-    cmp  r2, r4
-    itt  lt
-    strlt  r3, [r2], #4
-    blt  zero_bss_loop
+LoopCopyDataInit:
+  ldr   r0, =_sdata
+  ldr   r3, =_edata
+  adds  r2, r0, r1
+  cmp   r2, r3
+  bcc   CopyDataInit
 
-    /* 3. Appeler main */
-    bl   main
+/* Zéroiser .bss */
+  ldr   r2, =_sbss
+  b     LoopFillZerobss
 
-    /* Ne jamais revenir */
-infinite_loop:
-    b    infinite_loop
+FillZerobss:
+  movs  r3, #0
+  str   r3, [r2], #4
+
+LoopFillZerobss:
+  ldr   r3, =_ebss
+  cmp   r2, r3
+  bcc   FillZerobss
+
+/* Appeler main */
+  bl    main
+  bx    lr
 
 .size Reset_Handler, .-Reset_Handler
+
+/*===========================================================
+  Default Handler — boucle infinie pour toutes les IRQ
+===========================================================*/
+  .section .text.Default_Handler,"ax",%progbits
+
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+  .size Default_Handler, .-Default_Handler
+
+/*===========================================================
+  Weak aliases — tous les handlers par défaut
+===========================================================*/
+  .weak NMI_Handler
+  .thumb_set NMI_Handler,Default_Handler
+
+  .weak HardFault_Handler
+  .thumb_set HardFault_Handler,Default_Handler
+
+  .weak MemManage_Handler
+  .thumb_set MemManage_Handler,Default_Handler
+
+  .weak BusFault_Handler
+  .thumb_set BusFault_Handler,Default_Handler
+
+  .weak UsageFault_Handler
+  .thumb_set UsageFault_Handler,Default_Handler
+
+  .weak SVC_Handler
+  .thumb_set SVC_Handler,Default_Handler
+
+  .weak DebugMon_Handler
+  .thumb_set DebugMon_Handler,Default_Handler
+
+  .weak PendSV_Handler
+  .thumb_set PendSV_Handler,Default_Handler
+
+  .weak SysTick_Handler
+  .thumb_set SysTick_Handler,Default_Handler

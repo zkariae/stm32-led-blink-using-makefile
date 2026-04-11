@@ -48,8 +48,8 @@ DEPS     = $(OBJS:.o=.d)
 # CPU / ARCH FLAGS
 ##############################################################
 CPU   = -mcpu=cortex-m4
-FPU   = -mfpu=fpv4-sp-d16
-FLOAT = -mfloat-abi=hard
+FPU   = 
+FLOAT = -mfloat-abi=soft
 ARCH  = $(CPU) $(FPU) $(FLOAT) -mthumb
 
 ##############################################################
@@ -77,7 +77,7 @@ LDFLAGS  = $(ARCH)
 LDFLAGS += -T$(LNK_DIR)/STM32F407VGTx.ld
 LDFLAGS += -Wl,--gc-sections
 LDFLAGS += -Wl,-Map=$(BIN_DIR)/$(TARGET).map
-LDFLAGS += -nostdlib
+LDFLAGS += -nostdlib -specs=nosys.specs
 
 ##############################################################
 # MAIN RULES
@@ -120,7 +120,7 @@ clean:
 
 flash: $(BIN_DIR)/$(TARGET).hex
 	@echo "[FLASH] Flashing $(TARGET).hex via OpenOCD..."
-	openocd -f interface/stlink-v2.cfg \
+	openocd -f interface/stlink.cfg \
 	        -f target/stm32f4x.cfg \
 	        -c "program $(BIN_DIR)/$(TARGET).hex verify reset exit"
 
