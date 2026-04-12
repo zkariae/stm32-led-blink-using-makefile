@@ -48,8 +48,8 @@ DEPS     = $(OBJS:.o=.d)
 # CPU / ARCH FLAGS
 ##############################################################
 CPU   = -mcpu=cortex-m4
-FPU   = 
-FLOAT = -mfloat-abi=soft
+FPU   = -mfpu=fpv4-sp-d16  
+FLOAT = -mfloat-abi=hard
 ARCH  = $(CPU) $(FPU) $(FLOAT) -mthumb
 
 ##############################################################
