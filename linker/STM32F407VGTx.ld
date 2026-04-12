@@ -1,6 +1,6 @@
 ENTRY(Reset_Handler)
 
-_estack = ORIGIN(RAM) + LENGTH(RAM);
+_estack = 0x20020000;
 
 MEMORY
 {
@@ -21,7 +21,7 @@ SECTIONS
     {
         . = ALIGN(4);
         *(.text.Reset_Handler)
-        *(.text.HardFault_Handler)
+        *(.text.Default_Handler)
         *(.text)
         *(.text*)
         *(.rodata)
@@ -41,7 +41,7 @@ SECTIONS
         _edata = .;
     } > RAM AT > FLASH
 
-    .bss :
+    .bss (NOLOAD) :
     {
         . = ALIGN(4);
         _sbss = .;
