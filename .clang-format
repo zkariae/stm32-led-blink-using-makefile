@@ -1,0 +1,44 @@
+# ============================================================
+# .clang-format — Style de code STM32 Embedded C
+# clang-format version 14
+# ============================================================
+
+Language        : Cpp
+BasedOnStyle    : Google
+
+# Indentation
+IndentWidth               : 4
+TabWidth                  : 4
+UseTab                    : Never
+ColumnLimit               : 80
+
+# Accolades
+BreakBeforeBraces         : Allman
+IndentCaseLabels          : true
+
+# Interdire les fonctions sur une seule ligne
+AllowShortFunctionsOnASingleLine    : None
+AllowShortIfStatementsOnASingleLine : Never
+AllowShortLoopsOnASingleLine        : false
+AllowShortBlocksOnASingleLine       : Never
+
+# Espaces
+SpaceBeforeParens              : ControlStatements
+SpaceAfterCStyleCast           : false
+SpacesInParentheses            : false
+SpaceBeforeCpp11BracedList     : false
+
+# Alignement
+AlignConsecutiveAssignments    : true
+AlignConsecutiveDeclarations   : true
+AlignConsecutiveMacros         : true
+AlignTrailingComments          : true
+
+# Pointeurs — garder * collé au type
+PointerAlignment          : Right
+
+# Includes
+SortIncludes              : false
+
+# Commentaires
+ReflowComments            : false
