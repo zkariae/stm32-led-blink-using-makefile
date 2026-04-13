@@ -12,10 +12,11 @@ void systick_init(void)
     (*(volatile uint32_t *)0xE000ED88UL) |= (0xFUL << 20);
 
     /* Configurer SysTick pour 1ms à 16MHz */
-    (*(volatile uint32_t *)0xE000E010UL) = 0;           /* CTRL : disable */
-    (*(volatile uint32_t *)0xE000E014UL) = 15999;       /* LOAD : 16MHz/1000 - 1 */
-    (*(volatile uint32_t *)0xE000E018UL) = 0;           /* VAL  : reset */
-    (*(volatile uint32_t *)0xE000E010UL) = 0x00000007;  /* CTRL : enable + irq + AHB */
+    (*(volatile uint32_t *)0xE000E010UL) = 0;     /* CTRL : disable */
+    (*(volatile uint32_t *)0xE000E014UL) = 15999; /* LOAD : 16MHz/1000 - 1 */
+    (*(volatile uint32_t *)0xE000E018UL) = 0;     /* VAL  : reset */
+    (*(volatile uint32_t *)0xE000E010UL) =
+        0x00000007; /* CTRL : enable + irq + AHB */
 }
 
 void SysTick_Handler(void)
@@ -26,7 +27,8 @@ void SysTick_Handler(void)
 void delay_ms(uint32_t ms)
 {
     uint32_t start = tick_counter;
-    while ((tick_counter - start) < ms);
+    while ((tick_counter - start) < ms)
+        ;
 }
 
 uint32_t systick_get_tick(void)
