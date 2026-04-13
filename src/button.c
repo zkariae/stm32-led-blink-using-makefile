@@ -48,8 +48,8 @@ void EXTI0_IRQHandler(void)
         EXTI_PR |= (1UL << 0);
 
         /* Anti-rebond : ignorer si < 200ms depuis dernier appui */
-        static uint32_t last_tick = 0;
-        uint32_t current_tick = systick_get_tick();
+        static uint32_t last_tick    = 0;
+        uint32_t        current_tick = systick_get_tick();
 
         if ((current_tick - last_tick) >= 200)
         {

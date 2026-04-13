@@ -15,7 +15,7 @@ void button_callback(void)
 
 int main(void)
 {
-    uint32_t tick = 0;
+    uint32_t tick  = 0;
     uint32_t delay = 500;
 
     gpio_init();
@@ -26,7 +26,7 @@ int main(void)
     LOG_INFO("=== STM32F407 LED Blink ===");
     LOG_INFO("Press USER button to change speed");
 
-    while(1)
+    while (1)
     {
         delay = 500 / led_speed;
 
