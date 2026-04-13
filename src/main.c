@@ -2,22 +2,15 @@
 #include "systick.h"
 #include "uart.h"
 #include "button.h"
+#include "log.h"
 
-/* Compteur de pressions bouton */
-static volatile uint8_t button_press_count = 0;
 static volatile uint8_t led_speed = 1;
 
-/*==============================================================
-  Callback bouton — appelé dans l'ISR EXTI0
-==============================================================*/
 void button_callback(void)
 {
-    button_press_count++;
-    led_speed = (led_speed % 4) + 1;  /* Cycle 1→2→3→4→1 */
-
-    uart_send_string("[BTN] Button pressed ! Speed = ");
-    uart_send_int(led_speed);
-    uart_send_string("\r\n");
+    led_speed = (led_speed % 4) + 1;
+    LOG_INFO("Button pressed !");
+    LOG_DEBUG_INT("Speed = ", led_speed);
 }
 
 int main(void)
@@ -30,35 +23,33 @@ int main(void)
     uart_init(UART_BAUD_115200);
     button_init();
 
-    uart_send_string("\r\n=== STM32F407 LED Blink ===\r\n");
-    uart_send_string("Press USER button to change LED speed\r\n\r\n");
+    LOG_INFO("=== STM32F407 LED Blink ===");
+    LOG_INFO("Press USER button to change speed");
 
     while(1)
     {
-        /* Délai basé sur la vitesse */
         delay = 500 / led_speed;
 
         gpio_led_on(LED_GREEN);
-        uart_send_string("[");
-        uart_send_int(tick);
-        uart_send_string("] GREEN ON (speed=");
-        uart_send_int(led_speed);
-        uart_send_string(")\r\n");
+        LOG_DEBUG_INT("GREEN ON tick=", tick);
         delay_ms(delay);
         gpio_led_off(LED_GREEN);
         delay_ms(50);
 
         gpio_led_on(LED_ORANGE);
+        LOG_DEBUG_INT("ORANGE ON tick=", tick);
         delay_ms(delay);
         gpio_led_off(LED_ORANGE);
         delay_ms(50);
 
         gpio_led_on(LED_RED);
+        LOG_DEBUG_INT("RED ON tick=", tick);
         delay_ms(delay);
         gpio_led_off(LED_RED);
         delay_ms(50);
 
         gpio_led_on(LED_BLUE);
+        LOG_DEBUG_INT("BLUE ON tick=", tick);
         delay_ms(delay);
         gpio_led_off(LED_BLUE);
         delay_ms(50);
