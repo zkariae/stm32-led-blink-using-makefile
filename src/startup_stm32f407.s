@@ -59,24 +59,39 @@ Infinite_Loop:
 
 g_pfnVectors:
   .word  _estack
-  .word  Reset_Handler
-  .word  Default_Handler
-  .word  HardFault_Handler
-  .word  Default_Handler
-  .word  Default_Handler
-  .word  Default_Handler
-  .word  0
-  .word  0
-  .word  0
-  .word  0
-  .word  Default_Handler
-  .word  Default_Handler
-  .word  0
-  .word  Default_Handler
-  .word  SysTick_Handler
+  .word  Reset_Handler       @ Reset
+  .word  Default_Handler     @ NMI
+  .word  HardFault_Handler   @ HardFault
+  .word  Default_Handler     @ MemManage
+  .word  Default_Handler     @ BusFault
+  .word  Default_Handler     @ UsageFault
+  .word  0                   @ Reserved
+  .word  0                   @ Reserved
+  .word  0                   @ Reserved
+  .word  0                   @ Reserved
+  .word  Default_Handler     @ SVC
+  .word  Default_Handler     @ DebugMon
+  .word  0                   @ Reserved
+  .word  Default_Handler     @ PendSV
+  .word  SysTick_Handler     @ SysTick
+  /* External Interrupts */
+  .word  Default_Handler     @ WWDG
+  .word  Default_Handler     @ PVD
+  .word  Default_Handler     @ TAMP_STAMP
+  .word  Default_Handler     @ RTC_WKUP
+  .word  Default_Handler     @ FLASH
+  .word  Default_Handler     @ RCC
+  .word  EXTI0_IRQHandler    @ EXTI0  ← Bouton USER PA0
+  .word  Default_Handler     @ EXTI1
+  .word  Default_Handler     @ EXTI2
+  .word  Default_Handler     @ EXTI3
+  .word  Default_Handler     @ EXTI4
 
+  .weak  NMI_Handler
+  .thumb_set NMI_Handler,Default_Handler
+  .weak  HardFault_Handler
+  .thumb_set HardFault_Handler,Default_Handler
   .weak  SysTick_Handler
   .thumb_set SysTick_Handler,Default_Handler
-
-  .weak HardFault_Handler
-  .thumb_set HardFault_Handler,Default_Handler
+  .weak  EXTI0_IRQHandler
+  .thumb_set EXTI0_IRQHandler,Default_Handler
