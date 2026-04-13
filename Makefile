@@ -11,7 +11,9 @@ CC      = arm-none-eabi-gcc
 AS      = arm-none-eabi-gcc -x assembler-with-cpp
 LD      = arm-none-eabi-gcc
 OBJCOPY = arm-none-eabi-objcopy
+OBJDUMP = arm-none-eabi-objdump
 SIZE    = arm-none-eabi-size
+GDB     = arm-none-eabi-gdb
 RM      = rm -rf
 MKDIR   = mkdir -p
 
@@ -29,6 +31,7 @@ INC_DIR  = include
 LNK_DIR  = linker
 OBJ_DIR  = build/obj
 BIN_DIR  = build/bin
+DOC_DIR  = docs
 
 ##############################################################
 # SOURCE FILES
@@ -48,7 +51,7 @@ DEPS     = $(OBJS:.o=.d)
 # CPU / ARCH FLAGS
 ##############################################################
 CPU   = -mcpu=cortex-m4
-FPU   = -mfpu=fpv4-sp-d16  
+FPU   = -mfpu=fpv4-sp-d16
 FLOAT = -mfloat-abi=hard
 ARCH  = $(CPU) $(FPU) $(FLOAT) -mthumb
 
@@ -82,7 +85,7 @@ LDFLAGS += -nostdlib -specs=nosys.specs
 ##############################################################
 # MAIN RULES
 ##############################################################
-.PHONY: all clean flash size help
+.PHONY: all clean flash size disasm debug-server debug stats help
 
 all: $(BIN_DIR)/$(TARGET).hex
 	@$(SIZE) $(BIN_DIR)/$(TARGET).elf
@@ -114,6 +117,7 @@ $(BIN_DIR):
 ##############################################################
 # UTILITY TARGETS
 ##############################################################
+
 clean:
 	@echo "[CLEAN] Removing build directory..."
 	@$(RM) build/
@@ -124,16 +128,76 @@ flash: $(BIN_DIR)/$(TARGET).hex
 	        -f target/stm32f4x.cfg \
 	        -c "program $(BIN_DIR)/$(TARGET).hex verify reset exit"
 
+# Afficher la taille détaillée par section et par fichier objet
 size: $(BIN_DIR)/$(TARGET).elf
-	@$(SIZE) $<
+	@echo "========================================"
+	@echo "  Memory usage — Global"
+	@echo "========================================"
+	@$(SIZE) $(BIN_DIR)/$(TARGET).elf
+	@echo ""
+	@echo "========================================"
+	@echo "  Memory usage — Par fichier objet"
+	@echo "========================================"
+	@$(SIZE) $(OBJ_DIR)/*.o
+
+# Désassembler le binaire — voir le code ASM généré
+disasm: $(BIN_DIR)/$(TARGET).elf
+	@echo "[DISASM] Generating $(BIN_DIR)/$(TARGET).disasm ..."
+	@$(OBJDUMP) -d -S $(BIN_DIR)/$(TARGET).elf > $(BIN_DIR)/$(TARGET).disasm
+	@echo "[DISASM] Done → $(BIN_DIR)/$(TARGET).disasm"
+
+# Lancer le serveur GDB via OpenOCD (debug pas à pas)
+debug-server: $(BIN_DIR)/$(TARGET).elf
+	@echo "[DEBUG] Starting OpenOCD GDB server on port 3333..."
+	openocd -f interface/stlink.cfg \
+	        -f target/stm32f4x.cfg
+
+# Lancer GDB et se connecter au serveur (dans un autre terminal)
+debug: $(BIN_DIR)/$(TARGET).elf
+	@echo "[GDB] Connecting to OpenOCD on port 3333..."
+	$(GDB) -ex "target remote :3333" \
+	       -ex "monitor reset halt" \
+	       -ex "load" \
+	       -ex "break main" \
+	       -ex "continue" \
+	       $(BIN_DIR)/$(TARGET).elf
+
+# Statistiques du projet
+stats:
+	@echo "========================================"
+	@echo "  Project Statistics"
+	@echo "========================================"
+	@echo "  Source files :"
+	@find $(SRC_DIR) -name "*.c" | wc -l | xargs echo "    .c files  :"
+	@find $(INC_DIR) -name "*.h" | wc -l | xargs echo "    .h files  :"
+	@find $(SRC_DIR) -name "*.s" | wc -l | xargs echo "    .s files  :"
+	@echo ""
+	@echo "  Lines of code :"
+	@find $(SRC_DIR) $(INC_DIR) -name "*.c" -o -name "*.h" | \
+	    xargs wc -l | tail -1 | xargs echo "    Total     :"
+	@echo ""
+	@echo "  Documentation :"
+	@find $(DOC_DIR) -name "*.md" | wc -l | xargs echo "    .md files :"
+	@echo "========================================"
 
 help:
 	@echo "========================================"
 	@echo "  STM32F407 LED Blink - Makefile help"
 	@echo "========================================"
-	@echo "  make              -> build release"
-	@echo "  make BUILD=debug  -> build debug"
-	@echo "  make clean        -> clean build/"
-	@echo "  make flash        -> flash via OpenOCD"
-	@echo "  make size         -> show memory usage"
+	@echo "  Build :"
+	@echo "    make              -> build release"
+	@echo "    make BUILD=debug  -> build debug"
+	@echo "    make clean        -> clean build/"
+	@echo ""
+	@echo "  Flash :"
+	@echo "    make flash        -> flash via OpenOCD"
+	@echo ""
+	@echo "  Analyse :"
+	@echo "    make size         -> memory usage global"
+	@echo "    make disasm       -> désassembler le binaire"
+	@echo "    make stats        -> statistiques du projet"
+	@echo ""
+	@echo "  Debug :"
+	@echo "    make debug-server -> lancer OpenOCD GDB server"
+	@echo "    make debug        -> lancer GDB client"
 	@echo "========================================"
