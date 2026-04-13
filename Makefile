@@ -85,7 +85,7 @@ LDFLAGS += -nostdlib -specs=nosys.specs
 ##############################################################
 # MAIN RULES
 ##############################################################
-.PHONY: all clean flash size disasm debug-server debug stats help
+.PHONY: all clean flash size disasm debug-server debug stats format format-check help
 
 all: $(BIN_DIR)/$(TARGET).hex
 	@$(SIZE) $(BIN_DIR)/$(TARGET).elf
@@ -201,3 +201,16 @@ help:
 	@echo "    make debug-server -> lancer OpenOCD GDB server"
 	@echo "    make debug        -> lancer GDB client"
 	@echo "========================================"
+
+# Formater tout le code source
+format:
+	@echo "[FORMAT] Formatting source files..."
+	@clang-format -i src/*.c include/*.h
+	@echo "[FORMAT] Done !"
+
+# Vérifier le formatage sans modifier
+format-check:
+	@echo "[FORMAT] Checking source files..."
+	@clang-format --dry-run --Werror src/*.c include/*.h && \
+	    echo "[FORMAT] All files are correctly formatted ✅" || \
+	    echo "[FORMAT] Some files need formatting — run make format ❌"
