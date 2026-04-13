@@ -4,3 +4,4 @@ build/
 *.elf
 *.hex
 *.map
+vim_cheatsheet.txt
