@@ -13,7 +13,7 @@ LD      = arm-none-eabi-gcc
 OBJCOPY = arm-none-eabi-objcopy
 OBJDUMP = arm-none-eabi-objdump
 SIZE    = arm-none-eabi-size
-GDB     = arm-none-eabi-gdb
+GDB     = gdb-multiarch
 RM      = rm -rf
 MKDIR   = mkdir -p
 
