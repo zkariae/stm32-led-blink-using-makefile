@@ -16,7 +16,6 @@ void button_callback(void)
 int main(void)
 {
     uint32_t tick  = 0;
-    uint32_t delay = 500;
 
     gpio_init();
     systick_init();
@@ -28,7 +27,7 @@ int main(void)
 
     while (1)
     {
-        delay = 500 / led_speed;
+        uint32_t delay = 500 / led_speed;
 
         gpio_led_on(LED_GREEN);
         LOG_DEBUG_INT("GREEN ON tick=", tick);
