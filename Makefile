@@ -85,7 +85,7 @@ LDFLAGS += -nostdlib -specs=nosys.specs
 ##############################################################
 # MAIN RULES
 ##############################################################
-.PHONY: all clean flash size disasm debug-server debug stats format format-check cppcheck help
+.PHONY: all clean flash size disasm debug-server debug stats format format-check cppcheck docs help
 
 all: $(BIN_DIR)/$(TARGET).hex
 	@$(SIZE) $(BIN_DIR)/$(TARGET).elf
@@ -224,3 +224,9 @@ cppcheck:
 	          -I $(INC_DIR) \
 	          $(SRC_DIR)/ 2>&1 | tee build/cppcheck.log
 	@echo "[CPPCHECK] Done → build/cppcheck.log"
+
+# Générer la documentation Doxygen
+docs:
+	@echo "[DOCS] Generating Doxygen documentation..."
+	@doxygen Doxyfile
+	@echo "[DOCS] Done → docs/doxygen/html/index.html"

@@ -5,3 +5,4 @@ build/
 *.hex
 *.map
 vim_cheatsheet.txt
+docs/doxygen/
