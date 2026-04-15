@@ -1,6 +1,6 @@
 # ============================================================
 # GitLab CI/CD — STM32F407 LED Blink
-# Pipeline : build → cppcheck → format-check
+# Pipeline : build → quality
 # ============================================================
 
 image: ubuntu:22.04
@@ -9,11 +9,9 @@ stages:
   - build
   - quality
 
-# Variables globales
 variables:
   DEBIAN_FRONTEND: noninteractive
 
-# Cache pour accélérer les pipelines
 cache:
   paths:
     - build/
@@ -53,7 +51,7 @@ cppcheck:
   stage: quality
   before_script:
     - apt-get update -q
-    - apt-get install -y cppcheck
+    - apt-get install -y make cppcheck
   script:
     - echo "=== Running cppcheck ==="
     - make cppcheck
@@ -67,7 +65,7 @@ format:check:
   stage: quality
   before_script:
     - apt-get update -q
-    - apt-get install -y clang-format
+    - apt-get install -y make clang-format
   script:
     - echo "=== Checking code format ==="
     - make format-check
