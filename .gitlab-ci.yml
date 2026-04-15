@@ -1,0 +1,72 @@
+# ============================================================
+# GitLab CI/CD — STM32F407 LED Blink
+# Pipeline : build → quality
+# ============================================================
+
+image: ubuntu:22.04
+
+stages:
+  - build
+  - quality
+
+variables:
+  DEBIAN_FRONTEND: noninteractive
+
+cache:
+  paths:
+    - build/
+
+# ============================================================
+# Stage 1 : BUILD
+# ============================================================
+build:release:
+  stage: build
+  before_script:
+    - apt-get update -q
+    - apt-get install -y gcc-arm-none-eabi make binutils-arm-none-eabi
+  script:
+    - echo "=== Building RELEASE ==="
+    - make clean && make
+    - echo "=== Build SUCCESS ==="
+  artifacts:
+    paths:
+      - build/bin/led_blink.elf
+      - build/bin/led_blink.hex
+    expire_in: 1 week
+
+build:debug:
+  stage: build
+  before_script:
+    - apt-get update -q
+    - apt-get install -y gcc-arm-none-eabi make binutils-arm-none-eabi
+  script:
+    - echo "=== Building DEBUG ==="
+    - make clean && make BUILD=debug
+    - echo "=== Build SUCCESS ==="
+
+# ============================================================
+# Stage 2 : QUALITY
+# ============================================================
+cppcheck:
+  stage: quality
+  before_script:
+    - apt-get update -q
+    - apt-get install -y make cppcheck
+  script:
+    - echo "=== Running cppcheck ==="
+    - make cppcheck
+    - echo "=== cppcheck SUCCESS ==="
+  artifacts:
+    paths:
+      - build/cppcheck.log
+    expire_in: 1 week
+
+format:check:
+  stage: quality
+  before_script:
+    - apt-get update -q
+    - apt-get install -y make clang-format
+  script:
+    - echo "=== Checking code format ==="
+    - make format-check
+    - echo "=== Format check SUCCESS ==="
