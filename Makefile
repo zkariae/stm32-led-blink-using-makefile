@@ -85,7 +85,7 @@ LDFLAGS += -nostdlib -specs=nosys.specs
 ##############################################################
 # MAIN RULES
 ##############################################################
-.PHONY: all clean flash size disasm debug-server debug stats format format-check help
+.PHONY: all clean flash size disasm debug-server debug stats format format-check cppcheck help
 
 all: $(BIN_DIR)/$(TARGET).hex
 	@$(SIZE) $(BIN_DIR)/$(TARGET).elf
@@ -214,3 +214,13 @@ format-check:
 	@clang-format --dry-run --Werror src/*.c include/*.h && \
 	    echo "[FORMAT] All files are correctly formatted ✅" || \
 	    echo "[FORMAT] Some files need formatting — run make format ❌"
+
+# Analyse statique du code avec cppcheck
+cppcheck:
+	@echo "[CPPCHECK] Analysing source files..."
+	@cppcheck --enable=all --inconclusive \
+	          --suppress=missingIncludeSystem \
+	          --suppress=unusedFunction \
+	          -I $(INC_DIR) \
+	          $(SRC_DIR)/ 2>&1 | tee build/cppcheck.log
+	@echo "[CPPCHECK] Done → build/cppcheck.log"
